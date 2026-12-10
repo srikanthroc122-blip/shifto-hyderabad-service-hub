@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -27,4 +28,15 @@ use the editor.
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
+
 <!-- LOVABLE:END -->
+
+## Frontend architecture
+
+- Keep TanStack Start routing and React 19; the platform runtime is fixed, so do not introduce a second router.
+- Route independent service details with a trailing-underscore parent segment; listing pages do not render nested detail content.
+- Keep external FastAPI requests in `src/lib/api/client.ts`, using `VITE_API_BASE_URL`; this prevents endpoint and credential duplication in view code.
+- Keep illustrative display data separate in `src/data`; never substitute it for authenticated responses or booking confirmations.
+- The external API owns authentication, sessions, ownership checks, and role authorization; portal UI checks are not security enforcement.
+- Use API-issued HttpOnly cookie sessions for reload restoration and short-lived in-memory bearer tokens; avoid browser-stored credentials.
+- Keep visual tokens and reusable feature styles in `src/styles.css`; shared shell and feature components preserve consistency across all routes.
