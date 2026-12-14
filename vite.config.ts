@@ -14,5 +14,11 @@ export default defineConfig({
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
+    spa: { enabled: true },
+  },
+  // Outside a Lovable build (e.g. `docker build`), emit the static site under dist/
+  // instead of nitro's default .output/. Inside a Lovable build this is overridden.
+  nitro: {
+    output: { dir: "dist" },
   },
 });

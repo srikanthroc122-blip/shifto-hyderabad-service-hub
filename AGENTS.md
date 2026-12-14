@@ -40,3 +40,4 @@ use the editor.
 - The external API owns authentication, sessions, ownership checks, and role authorization; portal UI checks are not security enforcement.
 - Use API-issued HttpOnly cookie sessions for reload restoration and short-lived in-memory bearer tokens; avoid browser-stored credentials.
 - Keep visual tokens and reusable feature styles in `src/styles.css`; shared shell and feature components preserve consistency across all routes.
+- Keep the production build a static SPA (`tanstackStart.spa` in `vite.config.ts`) with its output under `dist/`, so the container can serve it with nginx instead of a Node SSR runtime.

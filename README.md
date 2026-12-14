@@ -61,9 +61,18 @@ Set a secure HttpOnly session cookie for `/auth/me` reload restoration. The retu
 
 Live catalog reads are not wired yet: replace the illustrative catalog with service API query options when the service microservice contract is finalized. Admin estimate updates are submitted to the API but the illustrative catalog does not pretend to read back those updates.
 
-### Deployment and later Docker preparation
+### Docker and AWS deployment
 
-The current SSR build targets a Cloudflare-compatible worker through Lovable’s template. Do not assume `.output/server/index.mjs` is a Node server. For an independent AWS Docker deployment, choose and validate a Node-compatible TanStack/Nitro deployment adapter in the separate deployment repository, provide the public API origin at build time, and define your container runtime/health check for that adapter. This frontend does not contain the Python microservices, Terraform, or CI/CD infrastructure yet.
+`Dockerfile` is a multi-stage build: `oven/bun:1` installs dependencies with `bun install --frozen-lockfile` and runs `bun run build`, then `nginx:alpine` serves the static files from `/usr/share/nginx/html` on port 80. `nginx.conf` routes unknown paths to `index.html` (`try_files $uri $uri/ /index.html;`) so refreshing a subpage does not return a 404.
+
+```sh
+docker build --build-arg VITE_API_BASE_URL=https://api.example.com -t shifto-web .
+docker run --rm -p 8080:80 shifto-web
+```
+
+`VITE_API_BASE_URL` is inlined at build time and must stay public. The container reports health through `GET /healthz`.
+
+To make the build hostable this way, `vite.config.ts` runs TanStack Start in SPA mode (`tanstackStart.spa`) and points nitro's output at `dist/`; outside a Lovable build the static site lands in `dist/public`, and the Dockerfile promotes the prerendered `_shell.html` to `index.html`. This frontend does not contain the Python microservices, Terraform, or CI/CD infrastructure yet.
 
 ## Verification
 
